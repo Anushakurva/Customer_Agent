@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Support Chat</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+      background: #f5f5f5;
+      height: 100vh;
+      display: flex;
+    }
+
+    .container {
+      display: flex;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 300px;
+      background: #fff;
+      border-right: 1px solid #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .sidebar-header {
+      padding: 20px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .sidebar-header h1 {
+      font-size: 20px;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+
+    .sidebar-header p {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .user-info-section {
+      background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+      color: white;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .user-info-section .info-label {
+      font-size: 11px;
+      opacity: 0.85;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+
+    .user-info-section .info-value {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .user-info-section .info-value:last-child {
+      margin-bottom: 0;
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .sidebar-header {
+      font-size: 13px;
+      color: #666;
+      font-weight: 600;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      background: #f5f5f5;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      border-left: 3px solid #2196F3;
+      font-size: 13px;
+      color: #555;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.2s;
+    }
+
+    .history-item:hover {
+      background: #e8e8e8;
+      transform: translateX(4px);
+    }
+
+    .info-box {
+      background: #f9f9f9;
+      border-left: 3px solid #2196F3;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #555;
+      line-height: 1.5;
+    }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .chat-header {
+      padding: 16px 24px;
+      border-bottom: 1px solid #e0e0e0;
+      background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chat-header-content {
+      flex: 1;
+    }
+
+    .chat-header h2 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    .chat-header-meta {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .profile-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .new-chat-btn,
+    .dashboard-btn,
+    .ticket-btn,
+    .user-profile-btn,
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+
+    .dashboard-btn,
+    .ticket-btn {
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .new-chat-btn {
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .user-profile-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+    }
+
+    .user-profile-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 18px;
+    }
+
+    .logout-btn {
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+    }
+
+    .user-profile-btn:hover,
+    .logout-btn:hover {
+      background: rgba(255, 255, 255, 0.35);
+      transform: scale(1.02);
+    }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message-wrapper {
+      display: flex;
+      margin-bottom: 8px;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message-wrapper.user {
+      justify-content: flex-end;
+    }
+
+    .message {
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+      font-size: 14px;
+    }
+
+    .message.agent {
+      background: #e8e8e8;
+      color: #1a1a1a;
+      border-bottom-left-radius: 2px;
+    }
+
+    .message.user {
+      background: #2196F3;
+      color: white;
+      border-bottom-right-radius: 2px;
+    }
+
+    .timestamp {
+      font-size: 11px;
+      color: #999;
+      margin-top: 4px;
+      text-align: center;
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      padding: 12px 16px;
+      background: #e8e8e8;
+      border-radius: 12px;
+      width: fit-content;
+    }
+
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #999;
+      animation: bounce 1.4s infinite;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes bounce {
+      0%, 80%, 100% {
+        opacity: 0.5;
+        transform: translateY(0);
+      }
+      40% {
+        opacity: 1;
+        transform: translateY(-8px);
+      }
+    }
+
+    .agent-thinking {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 12px 16px;
+      background: #e8e8e8;
+      border-radius: 12px;
+      width: fit-content;
+      font-size: 13px;
+      color: #666;
+    }
+
+    .agent-thinking-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .composer {
+      padding: 16px 24px 24px;
+      border-top: 1px solid #e0e0e0;
+      background: #fff;
+    }
+
+    .message-input-wrapper {
+      display: flex;
+      gap: 8px;
+    }
+
+    .message-textarea {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: none;
+      min-height: 44px;
+      max-height: 100px;
+    }
+
+    .send-btn {
+      padding: 10px 16px;
+      background: #2196F3;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+      min-width: 60px;
+    }
+
+    .send-btn:hover {
+      background: #1976D2;
+      box-shadow: 0 2px 4px rgba(33, 150, 243, 0.3);
+    }
+
+    .send-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      font-size: 12px;
+      color: #666;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+
+    .status-msg.loading {
+      color: #2196F3;
+    }
+
+    .status-msg.error {
+      color: #f44336;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-content {
+      background-color: white;
+      padding: 30px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+      font-size: 20px;
+      color: #1a1a1a;
+      margin: 0;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover {
+      color: #333;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      family: inherit;
+      transition: border-color 0.2s;
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: #2196F3;
+      box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 10px 16px;
+      background: #2196F3;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #1976D2;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 10px 16px;
+      background: #f0f0f0;
+      color: #333;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .history-header h3 {
+      font-size: 13px;
+      color: #666;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin: 0;
+    }
+
+    .clear-history-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      background: #f0f0f0;
+      color: #666;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .clear-history-btn:hover {
+      background: #e8e8e8;
+      color: #333;
+      border-color: #999;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .message {
+        max-width: 85%;
+      }
+
+      .quick-buttons {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1>Support Agent</h1>
+        <p>Customer Support Agent</p>
+      </div>
+      <div class="sidebar-content">
+        <div class="user-info-section" id="userInfoSection">
+          <div class="info-label">Logged In As</div>
+          <div class="info-value" id="displayUserName">Guest</div>
+          <div class="info-label" style="margin-top: 8px;">Email</div>
+          <div class="info-value" id="displayUserEmail">Not set</div>
+        </div>
+        <div>
+          <div class="history-header">
+            <h3>Previous Conversations</h3>
+            <button class="clear-history-btn" id="clearHistoryBtn" title="Clear all conversations">Clear</button>
+          </div>
+          <div id="history-list"></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="chat-container">
+      <header class="chat-header">
+        <div class="chat-header-content">
+          <h2>Customer Support Chat</h2>
+          <div class="chat-header-meta">Always here to help</div>
+        </div>
+        <div class="profile-actions">
+          <button class="dashboard-btn" id="dashboardBtn" title="Open dashboard">Dashboard</button>
+          <button class="ticket-btn" id="openTicketBtn" title="Create ticket">Create Ticket</button>
+          <button class="new-chat-btn" id="newChatBtn" title="Start new chat">New Chat</button>
+          <button class="user-profile-btn" id="user-profile-btn" title="Edit Profile">👤</button>
+          <button class="logout-btn" id="logoutBtn" title="Logout">Logout</button>
+        </div>
+      </header>
+
+      <section id="messages" class="messages-area">
+        <div class="message-wrapper">
+          <div class="message agent">
+            👋 Hello! I'm your support agent. Please describe any issue you're experiencing, and I'll help you resolve it. I'll remember our conversation for future interactions.
+          </div>
+        </div>
+      </section>
+
+      <form id="chat-form" class="composer">
+        <div class="message-input-wrapper">
+          <textarea id="message" class="message-textarea" placeholder="Type your message here..."></textarea>
+          <button id="send-button" class="send-btn" type="submit">Send</button>
+        </div>
+
+        <div class="status-msg" id="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Profile Edit Modal -->
+  <div id="profileModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Edit Profile</h2>
+        <button class="modal-close" id="closeModal">&times;</button>
+      </div>
+      <form id="profileForm">
+        <div class="form-group">
+          <label for="userName">Name</label>
+          <input type="text" id="userName" placeholder="Enter your name" />
+        </div>
+        <div class="form-group">
+          <label for="userEmail">Email</label>
+          <input type="email" id="userEmail" placeholder="Enter your email" />
+        </div>
+        <div class="form-group">
+          <label for="userPhone">Phone</label>
+          <input type="tel" id="userPhone" placeholder="Enter your phone number" />
+        </div>
+        <div class="form-group">
+          <label for="userCompany">Company</label>
+          <input type="text" id="userCompany" placeholder="Enter your company name" />
+        </div>
+        <div class="form-group">
+          <label for="userRole">Role</label>
+          <select id="userRole">
+            <option value="customer">Customer</option>
+            <option value="support_agent">Support Agent</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="modal-buttons">
+          <button type="submit" class="btn-primary">Save Changes</button>
+          <button type="button" class="btn-secondary" id="cancelBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="ticketModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Create Ticket</h2>
+        <button class="modal-close" id="closeTicketModal">&times;</button>
+      </div>
+      <form id="ticketForm">
+        <div class="form-group">
+          <label for="ticketTitle">Title</label>
+          <input type="text" id="ticketTitle" placeholder="Enter ticket title" required />
+        </div>
+        <div class="form-group">
+          <label for="ticketDescription">Description</label>
+          <textarea id="ticketDescription" rows="4" placeholder="Describe the issue" required></textarea>
+        </div>
+        <div class="form-group">
+          <label for="ticketPriority">Priority</label>
+          <select id="ticketPriority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+        <div class="modal-buttons">
+          <button type="submit" class="btn-primary">Create Ticket</button>
+          <button type="button" class="btn-secondary" id="cancelTicketBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+</body>
+</html>
